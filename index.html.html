@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Powerlifting Plate Calculator</title>
+<style>
+  :root{
+    --bg:#0a0a0b;
+    --card:#151517;
+    --card-2:#1c1c1f;
+    --field:#0f0f11;
+    --border:rgba(255,255,255,0.08);
+    --border-soft:rgba(255,255,255,0.05);
+    --text:#f2f1ec;
+    --muted:#8b8c92;
+    --muted-2:#606167;
+    --accent:#ff3b30;
+    --steel-1:#3a3c40;
+    --steel-2:#6b6e74;
+    --steel-3:#95989e;
+    --steel-hi:#d7d9dd;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -10%, rgba(255,59,48,0.08), transparent 60%),
+      radial-gradient(ellipse 80% 50% at 50% 110%, rgba(80,90,110,0.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family: "Helvetica Neue", Arial, "Segoe UI", sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .page{
+    max-width:1000px;
+    margin:0 auto;
+    padding:48px 20px 80px;
+  }
+
+  /* ---------- TOP NAV ---------- */
+  .top-nav{
+    position:sticky;
+    top:0;
+    z-index:50;
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    background:rgba(10,10,11,0.88);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border-soft);
+    padding:14px 16px;
+    flex-wrap:wrap;
+  }
+  .top-nav button{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--muted);
+    font-family:inherit;
+    font-weight:800;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding:11px 20px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .top-nav button.active{
+    background:var(--accent);
+    border-color:transparent;
+    color:#fff;
+  }
+  .top-nav button:not(.active):hover{ color:var(--text); border-color:var(--muted); }
+
+  /* ---------- HEADER ---------- */
+  header{ text-align:center; margin-bottom:40px; }
+  .eyebrow{
+    font-size:13px; font-weight:700; letter-spacing:0.55em;
+    color:var(--accent); margin:0 0 10px; text-transform:uppercase;
+  }
+  h1{
+    margin:0; font-size:clamp(32px, 7vw, 62px); font-weight:900;
+    letter-spacing:0.02em; text-transform:uppercase; line-height:1.02; color:var(--text);
+  }
+  h1 span{
+    display:block; color:transparent; -webkit-text-stroke:1px var(--steel-3);
+    font-size:0.5em; letter-spacing:0.35em; margin-top:6px;
+  }
+
+  /* ---------- CARD ---------- */
+  .card{
+    background:linear-gradient(180deg, var(--card), var(--card-2));
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:28px;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,0.7);
+  }
+
+  /* ---------- SEGMENTED TOGGLES ---------- */
+  .toggles-row{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:24px;
+  }
+  .toggle-group{ flex:1; min-width:220px; }
+  .toggle-group .field-label{
+    display:block; font-size:11px; font-weight:800; letter-spacing:0.18em;
+    color:var(--muted); text-transform:uppercase; margin-bottom:8px;
+  }
+  .seg{
+    display:flex;
+    background:var(--field);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:4px;
+    gap:4px;
+  }
+  .seg button{
+    flex:1;
+    background:transparent;
+    border:0;
+    border-radius:8px;
+    color:var(--muted);
+    font-family:inherit;
+    font-weight:800;
+    font-size:13px;
+    letter-spacing:0.06em;
+    padding:11px 8px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .seg button.active{
+    background:var(--accent);
+    color:#fff;
+  }
+  .seg button:not(.active):hover{ color:var(--text); }
+
+  .calc-grid{
+    display:grid;
+    grid-template-columns:1.4fr 1fr auto;
+    gap:16px;
+    align-items:end;
+  }
+  @media (max-width:640px){
+    .calc-grid{grid-template-columns:1fr 1fr; }
+    .calc-grid .btn-wrap{grid-column:1 / -1;}
+  }
+
+  .field label{
+    display:block; font-size:11px; font-weight:800; letter-spacing:0.18em;
+    color:var(--muted); text-transform:uppercase; margin-bottom:8px;
+  }
+  .field .input-row{
+    display:flex; align-items:center; background:var(--field);
+    border:1px solid var(--border); border-radius:12px; overflow:hidden;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .field .input-row:focus-within{
+    border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,59,48,0.15);
+  }
+  .field input[type="number"]{
+    flex:1; min-width:0; background:transparent; border:0; outline:0;
+    color:var(--text); font-size:26px; font-weight:800;
+    padding:14px 6px 14px 16px; font-family:inherit; -moz-appearance:textfield;
+  }
+  .field input[type="number"]::-webkit-outer-spin-button,
+  .field input[type="number"]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .field .unit{
+    padding:0 16px; color:var(--muted); font-weight:700; font-size:14px; letter-spacing:0.08em;
+  }
+
+  .field select{
+    width:100%; background:var(--field); border:1px solid var(--border); border-radius:12px;
+    color:var(--text); font-size:20px; font-weight:800; padding:14px 14px; font-family:inherit;
+    appearance:none; -webkit-appearance:none;
+    background-image:linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 22px, calc(100% - 16px) 22px;
+    background-size:6px 6px, 6px 6px;
+    background-repeat:no-repeat;
+    cursor:pointer;
+  }
+  .field select:focus{
+    outline:0; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,59,48,0.15);
+  }
+
+  #customBarbellWrap{margin-top:10px;}
+  #customBarbellWrap.hidden{display:none;}
+
+  .btn-wrap{display:flex;}
+  #calcBtn{
+    width:100%;
+    background:linear-gradient(180deg, #ff4b3e, var(--accent));
+    color:#fff; border:0; border-radius:12px; padding:0 28px; height:58px;
+    font-size:14px; font-weight:900; letter-spacing:0.16em; text-transform:uppercase;
+    cursor:pointer; box-shadow:0 12px 24px -10px rgba(255,59,48,0.55);
+    transition:transform .1s ease, box-shadow .15s ease, filter .15s ease;
+  }
+  #calcBtn:hover{filter:brightness(1.08);}
+  #calcBtn:active{transform:translateY(1px) scale(0.99);}
+
+  .message{
+    margin-top:16px; border-radius:10px; padding:12px 16px;
+    font-size:14px; font-weight:600; display:none;
+  }
+  .message.show{display:block;}
+  .message.error{
+    background:rgba(255,59,48,0.1); border:1px solid rgba(255,59,48,0.35); color:#ff8a82;
+  }
+  .message.warn{
+    background:rgba(242,194,48,0.09); border:1px solid rgba(242,194,48,0.35); color:#f2c230;
+  }
+
+  /* ---------- INVENTORY PANEL ---------- */
+  #inventoryPanel{
+    margin-top:20px;
+    padding-top:20px;
+    border-top:1px solid var(--border-soft);
+  }
+  #inventoryPanel.hidden{display:none;}
+  .inv-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:14px; gap:12px; flex-wrap:wrap;
+  }
+  .inv-head p{
+    margin:0; font-size:13px; color:var(--muted); font-weight:600; line-height:1.5; max-width:520px;
+  }
+  #clearInvBtn{
+    background:transparent; border:1px solid var(--border); color:var(--muted);
+    border-radius:8px; padding:8px 14px; font-family:inherit; font-size:12px;
+    font-weight:800; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer;
+    white-space:nowrap;
+  }
+  #clearInvBtn:hover{ color:var(--text); border-color:var(--muted); }
+
+  .inv-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(120px, 1fr));
+    gap:10px;
+  }
+  .inv-item{
+    background:var(--field);
+    border:1px solid var(--border-soft);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .inv-item .inv-label{
+    display:flex; align-items:center; gap:7px;
+    font-size:12px; font-weight:800; color:var(--muted); margin-bottom:8px;
+  }
+  .inv-item .inv-label .swatch{
+    width:13px; height:13px; border-radius:50%; flex:0 0 auto;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,0.2);
+  }
+  .inv-item input{
+    width:100%; background:transparent; border:0; outline:0;
+    color:var(--text); font-size:19px; font-weight:800; font-family:inherit;
+    -moz-appearance:textfield;
+  }
+  .inv-item input::-webkit-outer-spin-button,
+  .inv-item input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+
+  /* ---------- RESULTS ---------- */
+  #results{margin-top:36px;}
+  #results.hidden{display:none;}
+
+  .totals{
+    display:flex; justify-content:center; gap:64px; text-align:center;
+    margin-bottom:36px; flex-wrap:wrap;
+  }
+  .totals .stat-label{
+    font-size:11px; font-weight:800; letter-spacing:0.25em;
+    color:var(--muted); text-transform:uppercase; margin-bottom:6px;
+  }
+  .totals .stat-value{
+    font-size:clamp(40px, 9vw, 72px); font-weight:900; line-height:1;
+    letter-spacing:-0.01em; font-variant-numeric:tabular-nums;
+  }
+  .totals .stat-value .u{
+    font-size:0.32em; font-weight:800; color:var(--muted); letter-spacing:0.1em; margin-left:6px;
+  }
+  #totalValue{color:var(--text);}
+  #perSideValue{color:var(--accent);}
+
+  /* ---------- BARBELL ---------- */
+  .barbell-frame{
+    background:radial-gradient(ellipse 70% 100% at 50% 50%, rgba(255,255,255,0.03), transparent 70%);
+    border:1px solid var(--border-soft);
+    border-radius:20px;
+    padding:20px 10px 18px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    margin-bottom:8px;
+  }
+  .barbell-frame::-webkit-scrollbar{height:6px;}
+  .barbell-frame::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+  .barbell-shaft{
+    display:flex; align-items:center; justify-content:center;
+    width:max-content; min-width:100%;
+    font-size:clamp(6.5px, 1.4vw, 11px);
+    padding:0 20px;
+  }
+
+  .sleeve-tip{
+    width:2.2em; height:0.55em;
+    background:linear-gradient(180deg, var(--steel-hi), var(--steel-2) 45%, var(--steel-1));
+    border-radius:3px 0 0 3px;
+    flex:0 0 auto;
+  }
+  .barbell-shaft > .sleeve-tip:last-child{ border-radius:0 3px 3px 0; }
+
+  .bar-center{
+    flex:1 1 120px; min-width:5em; height:0.6em;
+    background:
+      repeating-linear-gradient(115deg, rgba(0,0,0,0.35) 0 2px, transparent 2px 7px),
+      linear-gradient(180deg, var(--steel-hi), var(--steel-2) 45%, var(--steel-1));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), inset 0 -2px 3px rgba(0,0,0,0.4);
+  }
+
+  .collar{
+    width:0.45em; height:1.15em;
+    background:linear-gradient(180deg, var(--steel-3), var(--steel-1));
+    border-radius:2px; flex:0 0 auto;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.4);
+    z-index:2;
+  }
+
+  .plates-group{ display:flex; align-items:center; flex:0 0 auto; }
+  .plates-group .plate + .plate{ margin-left:0.09em; }
+
+  /* Plates rendered edge-on (side view), like a real loaded bar viewed from the side */
+  .plate{
+    flex:0 0 auto;
+    border-radius:0.3em;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    font-weight:900;
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    box-shadow:
+      0 8px 14px -6px rgba(0,0,0,0.55),
+      inset 1px 0 0 rgba(255,255,255,0.22),
+      inset -1px 0 0 rgba(0,0,0,0.35),
+      inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .plate .num{
+    position:relative;
+    z-index:1;
+    display:inline-block;
+    letter-spacing:-0.02em;
+    white-space:nowrap;
+    line-height:1;
+    transform:rotate(-90deg);
+  }
+
+  .empty-note{
+    text-align:center; color:var(--muted); font-size:13px; font-weight:600;
+    letter-spacing:0.05em; padding:6px 0 2px;
+  }
+
+  /* ---------- TOOLBAR (undo / reset / share) ---------- */
+  .toolbar{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin:18px 0 6px;
+  }
+  .tool-btn{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--field);
+    border:1px solid var(--border);
+    color:var(--muted);
+    border-radius:10px;
+    padding:10px 16px;
+    font-family:inherit;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .tool-btn svg{ width:16px; height:16px; flex:0 0 auto; }
+  .tool-btn:hover:not(:disabled){ color:var(--text); border-color:var(--muted); }
+  .tool-btn:disabled{ opacity:0.35; cursor:not-allowed; }
+  .tool-btn.share{
+    background:linear-gradient(180deg, #ff4b3e, var(--accent));
+    color:#fff;
+    border-color:transparent;
+  }
+  .tool-btn.share:hover{ filter:brightness(1.08); color:#fff; }
+
+  /* ---------- BREAKDOWN ---------- */
+  .breakdown{
+    display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:32px;
+  }
+  @media (max-width:640px){ .breakdown{grid-template-columns:1fr;} }
+  .breakdown h2{
+    font-size:12px; font-weight:800; letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--muted); margin:0 0 14px;
+  }
+  .plate-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
+  .plate-list li{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 14px; background:var(--field); border:1px solid var(--border-soft);
+    border-radius:10px; margin-bottom:6px; font-size:15px; font-weight:700;
+  }
+  .plate-list li .left{ display:flex; align-items:center; gap:10px; }
+  .swatch{
+    width:16px; height:16px; border-radius:50%;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,0.2); flex:0 0 auto;
+  }
+  .plate-list li .count{ color:var(--accent); font-weight:900; }
+
+  .totals-summary{ display:flex; flex-direction:column; gap:10px; }
+  .summary-box{
+    background:var(--field); border:1px solid var(--border-soft); border-radius:10px; padding:16px;
+  }
+  .summary-box .label{
+    font-size:11px; font-weight:800; letter-spacing:0.15em; color:var(--muted);
+    text-transform:uppercase; margin-bottom:6px;
+  }
+  .summary-box .value{ font-size:28px; font-weight:900; font-variant-numeric:tabular-nums; }
+  .summary-box .sub{ font-size:12px; color:var(--muted-2); margin-top:4px; font-weight:600; }
+
+  footer{
+    text-align:center; margin-top:50px; color:var(--muted-2);
+    font-size:12px; letter-spacing:0.08em;
+  }
+
+  /* ---------- GL POINTS PAGE ---------- */
+  .gl-disclaimer{
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+    font-weight:600;
+    max-width:640px;
+    margin:-16px auto 32px;
+    line-height:1.5;
+  }
+  .section-title{
+    font-size:12px; font-weight:800; letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--muted); margin:0 0 6px;
+  }
+  .section-note{
+    font-size:13px; color:var(--muted); font-weight:600; line-height:1.5; margin:0 0 20px;
+  }
+  .sub-title{
+    font-size:11px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase;
+    color:var(--accent); margin:0 0 14px;
+  }
+  .card + .card{ margin-top:24px; }
+  .hidden{ display:none !important; }
+
+  .athlete-form{
+    display:grid;
+    grid-template-columns:1.3fr 1fr 1.3fr 1fr 1fr auto;
+    gap:14px;
+    align-items:end;
+  }
+  .athlete-form .toggle-group{ min-width:0; flex:none; }
+  @media (max-width:900px){
+    .athlete-form{ grid-template-columns:1fr 1fr; }
+    .athlete-form .btn-wrap{ grid-column:1 / -1; }
+  }
+  .athlete-form .field input[type="text"]{
+    flex:1; min-width:0; background:transparent; border:0; outline:0;
+    color:var(--text); font-size:16px; font-weight:700;
+    padding:14px 16px; font-family:inherit;
+  }
+  #athAddBtn, #h2hBtn, #beatBtn, #dlCalcBtn, #glCalcBtn{
+    width:100%;
+    background:linear-gradient(180deg, #ff4b3e, var(--accent));
+    color:#fff; border:0; border-radius:12px; padding:0 20px; height:58px;
+    font-size:13px; font-weight:900; letter-spacing:0.1em; text-transform:uppercase;
+    cursor:pointer; box-shadow:0 12px 24px -10px rgba(255,59,48,0.55);
+    transition:filter .15s ease;
+    white-space:nowrap;
+  }
+  #athAddBtn:hover, #h2hBtn:hover, #beatBtn:hover, #dlCalcBtn:hover, #glCalcBtn:hover{ filter:brightness(1.08); }
+
+  .ranking-wrap{ overflow-x:auto; margin-top:20px; }
+  .ranking-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0 6px;
+    font-size:14px;
+  }
+  .ranking-table thead th{
+    text-align:left;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+    padding:0 14px 8px;
+  }
+  .ranking-table tbody tr{
+    background:var(--field);
+  }
+  .ranking-table tbody td{
+    padding:14px;
+    font-weight:700;
+    border-top:1px solid var(--border-soft);
+    border-bottom:1px solid var(--border-soft);
+    white-space:nowrap;
+  }
+  .ranking-table tbody td:first-child{
+    border-left:1px solid var(--border-soft);
+    border-radius:10px 0 0 10px;
+  }
+  .ranking-table tbody td:last-child{
+    border-right:1px solid var(--border-soft);
+    border-radius:0 10px 10px 0;
+  }
+  .rank-badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:26px; height:26px; border-radius:50%;
+    font-size:12px; font-weight:900;
+    background:rgba(255,255,255,0.06);
+    color:var(--muted);
+  }
+  tr.rank-1 .rank-badge{ background:#f2c230; color:#241a03; }
+  tr.rank-2 .rank-badge{ background:#c7cbd0; color:#1a1a1a; }
+  tr.rank-3 .rank-badge{ background:#c98a4b; color:#2a1608; }
+  tr.rank-1{ box-shadow:inset 0 0 0 1px rgba(242,194,48,0.35); }
+  tr.rank-2{ box-shadow:inset 0 0 0 1px rgba(199,203,208,0.3); }
+  tr.rank-3{ box-shadow:inset 0 0 0 1px rgba(201,138,75,0.3); }
+  .ranking-table .gl-cell{ color:var(--accent); font-weight:900; }
+  .row-del-btn{
+    background:transparent; border:1px solid var(--border); color:var(--muted);
+    border-radius:8px; width:30px; height:30px; cursor:pointer; font-size:14px;
+    line-height:1; font-family:inherit;
+  }
+  .row-del-btn:hover{ color:#ff8a82; border-color:#ff8a82; }
+
+  .vs-row{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    gap:18px;
+    align-items:center;
+    margin:24px 0;
+  }
+  @media (max-width:640px){ .vs-row{ grid-template-columns:1fr; } }
+  .vs-card{
+    background:var(--field);
+    border:1px solid var(--border-soft);
+    border-radius:14px;
+    padding:20px;
+    text-align:center;
+  }
+  .vs-card .vs-name{ font-size:16px; font-weight:900; margin-bottom:10px; }
+  .vs-card .vs-line{ font-size:13px; color:var(--muted); font-weight:600; margin-bottom:4px; }
+  .vs-card .vs-gl{ font-size:34px; font-weight:900; color:var(--accent); margin-top:8px; }
+  .vs-divider{
+    font-size:13px; font-weight:900; letter-spacing:0.1em; color:var(--muted-2);
+    text-align:center;
+  }
+
+  .summary-box.accent{ border-color:rgba(255,59,48,0.35); background:rgba(255,59,48,0.06); }
+  .summary-box.wide{ margin-top:14px; text-align:center; }
+  .summary-box .value.small{ font-size:16px; }
+
+  .status-pill{
+    margin-top:18px;
+    text-align:center;
+    font-size:15px;
+    font-weight:900;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    padding:14px;
+    border-radius:12px;
+  }
+  .status-pill.ahead{ background:rgba(47,168,74,0.12); border:1px solid rgba(47,168,74,0.4); color:#4fd47a; }
+  .status-pill.behind{ background:rgba(255,59,48,0.1); border:1px solid rgba(255,59,48,0.35); color:#ff8a82; }
+
+  .status-tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:5px 10px;
+    border-radius:6px;
+  }
+  .status-tag.ahead{ background:rgba(47,168,74,0.15); color:#4fd47a; }
+  .status-tag.behind{ background:rgba(255,59,48,0.12); color:#ff8a82; }
+
+  .detail-calc{
+    margin-top:18px;
+    background:var(--field);
+    border:1px solid var(--border-soft);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .detail-calc summary{
+    cursor:pointer; font-size:12px; font-weight:800; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--muted);
+  }
+  .detail-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 0 0; font-size:14px; font-weight:700;
+  }
+  .detail-row strong{ font-variant-numeric:tabular-nums; color:var(--text); }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <button type="button" data-page="plates" class="active">Plate Calculator</button>
+  <button type="button" data-page="gl">IPF GL Points</button>
+</nav>
+
+<div class="page" id="pagePlates">
+
+  <header>
+    <p class="eyebrow">Powerlifting</p>
+    <h1>PLATE<span>Calculator</span></h1>
+  </header>
+
+  <div class="card">
+
+    <div class="toggles-row">
+      <div class="toggle-group">
+        <span class="field-label">Unit</span>
+        <div class="seg" id="unitSeg">
+          <button type="button" data-value="kg" class="active">KG</button>
+          <button type="button" data-value="lbs">LBS</button>
+        </div>
+      </div>
+      <div class="toggle-group">
+        <span class="field-label">Plates</span>
+        <div class="seg" id="modeSeg">
+          <button type="button" data-value="standard" class="active">Standard (Unlimited)</button>
+          <button type="button" data-value="custom">My Own Plates</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="calc-grid">
+      <div class="field">
+        <label for="targetWeight">Target Weight</label>
+        <div class="input-row">
+          <input id="targetWeight" type="number" inputmode="decimal" placeholder="0" value="0" min="0" step="0.25">
+          <span class="unit" id="targetUnitLabel">KG</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="barbellSelect">Barbell</label>
+        <select id="barbellSelect"></select>
+        <div id="customBarbellWrap" class="hidden">
+          <div class="input-row" style="margin-top:10px;">
+            <input id="customBarbell" type="number" inputmode="decimal" placeholder="e.g. 25" min="0" step="0.25">
+            <span class="unit" id="customUnitLabel">KG</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-wrap">
+        <button id="calcBtn">Calculate</button>
+      </div>
+    </div>
+
+    <div id="errorMsg" class="message error"></div>
+    <div id="warnMsg" class="message warn"></div>
+
+    <div id="inventoryPanel" class="hidden">
+      <div class="inv-head">
+        <p>Enter how many of each plate you actually own <strong>in total</strong> (both sides combined). We'll split them evenly and find the best combination from what you have.</p>
+        <button type="button" id="clearInvBtn">Clear all</button>
+      </div>
+      <div class="inv-grid" id="invGrid"></div>
+    </div>
+
+  </div>
+
+  <section id="results" class="hidden">
+    <div class="totals">
+      <div class="stat">
+        <div class="stat-label">Total</div>
+        <div class="stat-value" id="totalValue">0<span class="u" id="totalUnitLabel">KG</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Per Side</div>
+        <div class="stat-value" id="perSideValue">0<span class="u" id="perSideUnitLabel">KG</span></div>
+      </div>
+    </div>
+
+    <div class="barbell-frame">
+      <div class="barbell-shaft" id="barbellShaft"></div>
+    </div>
+    <div class="empty-note" id="emptyNote" style="display:none;">No plates needed for this side.</div>
+
+    <div class="toolbar">
+      <button type="button" class="tool-btn" id="undoBtn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        Undo
+      </button>
+      <button type="button" class="tool-btn" id="resetBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        Reset
+      </button>
+      <button type="button" class="tool-btn share" id="shareBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-3"/><path d="M8 12H5a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2"/></svg>
+        Download Image
+      </button>
+    </div>
+
+    <div class="breakdown">
+      <div>
+        <h2>Plates Per Side</h2>
+        <ul class="plate-list" id="plateList"></ul>
+      </div>
+      <div class="totals-summary">
+        <div class="summary-box">
+          <div class="label">Total Physical Plates</div>
+          <div class="value" id="totalPlatesValue">0</div>
+          <div class="sub">on the whole bar</div>
+        </div>
+        <div class="summary-box">
+          <div class="label">Barbell Used</div>
+          <div class="value" id="barbellUsedValue">20 KG</div>
+          <div class="sub">unloaded bar weight</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>SAVE FILE &middot; DOUBLE-CLICK &middot; NO INSTALL NEEDED</footer>
+</div>
+
+<div class="page" id="pageGL" style="display:none;">
+  <header>
+    <p class="eyebrow">IPF GL Points</p>
+    <h1>IPF GL<span>Points Calculator</span></h1>
+  </header>
+
+  <p class="gl-disclaimer">IPF GL Points — 2020 Coefficients. This uses the official IPF GL 2020 coefficient set, not necessarily the current competition-year coefficients.</p>
+
+  <!-- 1. GL POINTS CALCULATOR -->
+  <div class="card">
+    <h2 class="section-title">IPF GL Points</h2>
+    <div class="toggles-row">
+      <div class="toggle-group">
+        <span class="field-label">Gender</span>
+        <div class="seg" id="glGenderSeg">
+          <button type="button" data-value="men" class="active">Men</button>
+          <button type="button" data-value="women">Women</button>
+        </div>
+      </div>
+      <div class="toggle-group">
+        <span class="field-label">Competition</span>
+        <select id="glCategory">
+          <option value="classic_pl" selected>Classic Powerlifting</option>
+          <option value="equipped_pl">Equipped Powerlifting</option>
+          <option value="classic_bench">Classic Bench Press</option>
+          <option value="equipped_bench">Equipped Bench Press</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="calc-grid">
+      <div class="field">
+        <label for="glBodyWeight">Body Weight</label>
+        <div class="input-row">
+          <input id="glBodyWeight" type="number" inputmode="decimal" placeholder="0" min="0" step="0.05" value="0">
+          <span class="unit">KG</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="glResult" id="glResultLabel">Result (Total)</label>
+        <div class="input-row">
+          <input id="glResult" type="number" inputmode="decimal" placeholder="0" min="0" step="0.5" value="0">
+          <span class="unit">KG</span>
+        </div>
+      </div>
+      <div class="btn-wrap">
+        <button id="glCalcBtn">Calculate GL Points</button>
+      </div>
+    </div>
+
+    <div id="glError" class="message error"></div>
+
+    <div id="glResultBox" class="hidden">
+      <div class="totals">
+        <div class="stat">
+          <div class="stat-label">GL Points</div>
+          <div class="stat-value" id="glPointsValue">0.000</div>
+        </div>
+      </div>
+      <div class="breakdown">
+        <div class="totals-summary">
+          <div class="summary-box">
+            <div class="label">Body Weight</div>
+            <div class="value" id="glOutBW">0 KG</div>
+          </div>
+          <div class="summary-box">
+            <div class="label">Result</div>
+            <div class="value" id="glOutResult">0 KG</div>
+          </div>
+        </div>
+        <div class="totals-summary">
+          <div class="summary-box">
+            <div class="label">Gender</div>
+            <div class="value" id="glOutGender">Men</div>
+          </div>
+          <div class="summary-box">
+            <div class="label">Category</div>
+            <div class="value small" id="glOutCategory">Classic Powerlifting</div>
+          </div>
+        </div>
+      </div>
+      <details class="detail-calc">
+        <summary>Detailed Calculation</summary>
+        <div class="detail-row"><span>Equalization Coefficient</span><strong id="glDetailCoeff">0.000000</strong></div>
+        <div class="detail-row"><span>GL Points</span><strong id="glDetailPoints">0.000000</strong></div>
+      </details>
+    </div>
+  </div>
+
+  <footer>SAVE FILE &middot; DOUBLE-CLICK &middot; NO INSTALL NEEDED</footer>
+</div>
+
+<script>
+(function(){
+
+  /* ---------------------------------------------------------
+     PLATE DEFINITIONS
+     Colors/materials are shared across unit systems (rank 0-9,
+     largest to smallest). Only the actual weight values differ
+     between kg and lbs.
+  --------------------------------------------------------- */
+  var COLORS = [
+    { light:'#ff6a5e', mid:'#e63946', dark:'#7f1319', border:'#7f1319', text:'#ffffff' }, // red
+    { light:'#6b9bff', mid:'#2f6fed', dark:'#1c4bad', border:'#133883', text:'#ffffff' }, // blue
+    { light:'#ffe08a', mid:'#f2c230', dark:'#b78d16', border:'#8a690f', text:'#241a03' }, // yellow
+    { light:'#6fd98a', mid:'#2fa84a', dark:'#1c7530', border:'#12511f', text:'#ffffff' }, // green
+    { light:'#ffffff', mid:'#f4f1e8', dark:'#cfc9b6', border:'#b9b4a1', text:'#1a1a1a' }, // white
+    { light:'#3a3b3d', mid:'#191a1c', dark:'#000000', border:'#000000', text:'#e9e9e9' }, // black
+    { light:'#e2e4e8', mid:'#b9bdc4', dark:'#7d8087', border:'#6a6d73', text:'#1a1a1a' }, // silver
+    { light:'#d7dadd', mid:'#a6aab1', dark:'#6d7076', border:'#5a5d63', text:'#1a1a1a' }, // chrome 2
+    { light:'#c7cbd0', mid:'#93979d', dark:'#5c5f64', border:'#4a4c50', text:'#f2f2f2' }, // chrome 3
+    { light:'#b7bbc0', mid:'#7c8085', dark:'#4a4c4f', border:'#3a3c3e', text:'#f2f2f2' }  // chrome 4
+  ];
+
+  var SIZE_STEPS = [
+    { h:7.4, w:1.60, r:0.45, f:1.30 },
+    { h:6.9, w:1.45, r:0.40, f:1.20 },
+    { h:6.4, w:1.30, r:0.36, f:1.05 },
+    { h:5.9, w:1.15, r:0.32, f:0.95 },
+    { h:5.3, w:1.00, r:0.28, f:0.85 },
+    { h:4.8, w:0.88, r:0.25, f:0.72 },
+    { h:4.3, w:0.78, r:0.22, f:0.64 },
+    { h:3.8, w:0.70, r:0.20, f:0.58 },
+    { h:3.4, w:0.63, r:0.18, f:0.52 },
+    { h:3.0, w:0.58, r:0.16, f:0.48 }
+  ];
+
+  var KG_WEIGHTS  = [25, 20, 15, 10, 5, 2.5, 1.25, 1, 0.5, 0.25];
+  var LBS_WEIGHTS = [45, 35, 25, 10, 5, 2.5, 1.25, 1, 0.5, 0.25];
+
+  var BARBELLS = {
+    kg:  [ {v:20, label:'20 kg'}, {v:15, label:'15 kg'}, {v:10, label:'10 kg'} ],
+    lbs: [ {v:45, label:'45 lb'}, {v:35, label:'35 lb'}, {v:15, label:'15 lb'} ]
+  };
+
+  var KG_TO_LBS = 2.20462262;
+
+  var state = {
+    unit: 'kg',
+    mode: 'standard',
+    inv: {
+      kg:  [0,0,0,0,0,0,0,0,0,0],
+      lbs: [0,0,0,0,0,0,0,0,0,0]
+    }
+  };
+
+  function getWeights(){ return state.unit === 'lbs' ? LBS_WEIGHTS : KG_WEIGHTS; }
+  function getPlateDefs(){
+    var weights = getWeights();
+    return weights.map(function(w, i){
+      return {
+        w:w, idx:i,
+        light:COLORS[i].light, mid:COLORS[i].mid, dark:COLORS[i].dark,
+        border:COLORS[i].border, text:COLORS[i].text
+      };
+    });
+  }
+  function unitLabel(){ return state.unit === 'lbs' ? 'LBS' : 'KG'; }
+  function unitShort(){ return state.unit === 'lbs' ? 'lb' : 'kg'; }
+
+  /* ---------------------------------------------------------
+     DOM REFS
+  --------------------------------------------------------- */
+  var targetInput    = document.getElementById('targetWeight');
+  var barbellSelect  = document.getElementById('barbellSelect');
+  var customWrap     = document.getElementById('customBarbellWrap');
+  var customInput    = document.getElementById('customBarbell');
+  var calcBtn        = document.getElementById('calcBtn');
+  var errorMsg       = document.getElementById('errorMsg');
+  var warnMsg        = document.getElementById('warnMsg');
+  var results        = document.getElementById('results');
+
+  var targetUnitLabel = document.getElementById('targetUnitLabel');
+  var customUnitLabel = document.getElementById('customUnitLabel');
+  var totalUnitLabel  = document.getElementById('totalUnitLabel');
+  var perSideUnitLabel= document.getElementById('perSideUnitLabel');
+
+  var totalValue       = document.getElementById('totalValue');
+  var perSideValue     = document.getElementById('perSideValue');
+  var barbellShaft     = document.getElementById('barbellShaft');
+  var emptyNote        = document.getElementById('emptyNote');
+  var plateListEl      = document.getElementById('plateList');
+  var totalPlatesValue = document.getElementById('totalPlatesValue');
+  var barbellUsedValue = document.getElementById('barbellUsedValue');
+
+  var unitSeg      = document.getElementById('unitSeg');
+  var modeSeg      = document.getElementById('modeSeg');
+  var inventoryPanel = document.getElementById('inventoryPanel');
+  var invGrid      = document.getElementById('invGrid');
+  var clearInvBtn  = document.getElementById('clearInvBtn');
+
+  var undoBtn  = document.getElementById('undoBtn');
+  var resetBtn = document.getElementById('resetBtn');
+  var shareBtn = document.getElementById('shareBtn');
+
+  /* ---------------------------------------------------------
+     HELPERS
+  --------------------------------------------------------- */
+  function round2(n){ return Math.round(n * 100) / 100; }
+
+  function fmt(n){
+    n = round2(n);
+    var s = n.toFixed(2);
+    s = s.replace(/0+$/,'').replace(/\.$/,'');
+    return s;
+  }
+
+  function clearMessages(){
+    errorMsg.classList.remove('show');
+    warnMsg.classList.remove('show');
+    errorMsg.textContent = '';
+    warnMsg.textContent = '';
+  }
+  function showError(text){
+    clearMessages();
+    errorMsg.textContent = text;
+    errorMsg.classList.add('show');
+    results.classList.add('hidden');
+    shareBtn.disabled = true;
+  }
+  function showWarn(text){
+    warnMsg.textContent = text;
+    warnMsg.classList.add('show');
+  }
+
+  function getBarbellWeight(){
+    if(barbellSelect.value === 'custom'){
+      return parseFloat(customInput.value);
+    }
+    return parseFloat(barbellSelect.value);
+  }
+
+  function populateBarbellOptions(preserveCustom){
+    var opts = BARBELLS[state.unit];
+    var customVal = customInput.value;
+    barbellSelect.innerHTML = '';
+    var zeroOpt = document.createElement('option');
+    zeroOpt.value = '0';
+    zeroOpt.textContent = state.unit === 'lbs' ? '0 lb' : '0 kg';
+    zeroOpt.selected = true;
+    barbellSelect.appendChild(zeroOpt);
+    opts.forEach(function(o){
+      var el = document.createElement('option');
+      el.value = o.v;
+      el.textContent = o.label;
+      barbellSelect.appendChild(el);
+    });
+    var customOpt = document.createElement('option');
+    customOpt.value = 'custom';
+    customOpt.textContent = 'Custom';
+    barbellSelect.appendChild(customOpt);
+    if(preserveCustom){
+      barbellSelect.value = 'custom';
+      customInput.value = customVal;
+      customWrap.classList.remove('hidden');
+    } else {
+      customWrap.classList.add('hidden');
+    }
+  }
+
+  barbellSelect.addEventListener('change', function(){
+    if(barbellSelect.value === 'custom'){
+      customWrap.classList.remove('hidden');
+      customInput.focus();
+    } else {
+      customWrap.classList.add('hidden');
+    }
+  });
+
+  /* ---------------------------------------------------------
+     STANDARD MODE: unlimited greedy, largest plate first
+  --------------------------------------------------------- */
+  function computeSideGreedy(weight, plateDefs){
+    var remaining = round2(weight);
+    var breakdown = [];
+    for(var i=0;i<plateDefs.length;i++){
+      var p = plateDefs[i];
+      var count = Math.floor(remaining / p.w + 1e-9);
+      if(count > 0){
+        breakdown.push({ w:p.w, idx:p.idx, light:p.light, mid:p.mid, dark:p.dark, border:p.border, text:p.text, count:count });
+        remaining = round2(remaining - count * p.w);
+      }
+    }
+    return { breakdown: breakdown, remaining: remaining };
+  }
+
+  /* ---------------------------------------------------------
+     CUSTOM MODE: bounded knapsack (limited plate counts),
+     integer-scaled by 4 to handle 0.25 increments exactly.
+  --------------------------------------------------------- */
+  function bestCombinationLimited(targetPerSide, plateDefs, maxCounts){
+    var SCALE = 4;
+    var scaledTarget = Math.round(targetPerSide * SCALE);
+
+    var theoreticalMax = 0;
+    for(var i=0;i<plateDefs.length;i++){
+      theoreticalMax += Math.round(plateDefs[i].w * SCALE) * (maxCounts[i] || 0);
+    }
+    var cap = Math.min(theoreticalMax, scaledTarget + 2000);
+    cap = Math.min(cap, 20000);
+    if(cap < 0) cap = 0;
+
+    var reachable   = new Uint8Array(cap + 1);
+    var parentSum   = new Int32Array(cap + 1).fill(-1);
+    var parentType  = new Int32Array(cap + 1).fill(-1);
+    reachable[0] = 1;
+
+    for(var t=0; t<plateDefs.length; t++){
+      var v = Math.round(plateDefs[t].w * SCALE);
+      var c = maxCounts[t] || 0;
+      if(v <= 0 || c <= 0) continue;
+      for(var rep=0; rep<c; rep++){
+        for(var s=cap; s>=v; s--){
+          if(reachable[s-v] && !reachable[s]){
+            reachable[s] = 1;
+            parentSum[s] = s - v;
+            parentType[s] = t;
+          }
+        }
+      }
+    }
+
+    var best = 0, bestDist = Infinity;
+    for(var s2=0; s2<=cap; s2++){
+      if(reachable[s2]){
+        var d = Math.abs(s2 - scaledTarget);
+        if(d < bestDist){ bestDist = d; best = s2; }
+      }
+    }
+
+    var counts = new Array(plateDefs.length).fill(0);
+    var cur = best;
+    while(cur > 0){
+      var t2 = parentType[cur];
+      counts[t2]++;
+      cur = parentSum[cur];
+    }
+
+    var breakdown = [];
+    for(var k=0;k<plateDefs.length;k++){
+      if(counts[k] > 0){
+        var p2 = plateDefs[k];
+        breakdown.push({ w:p2.w, idx:p2.idx, light:p2.light, mid:p2.mid, dark:p2.dark, border:p2.border, text:p2.text, count:counts[k] });
+      }
+    }
+
+    return { breakdown: breakdown, achieved: best / SCALE };
+  }
+
+  /* ---------------------------------------------------------
+     RENDERING
+  --------------------------------------------------------- */
+  function buildPlateDiv(entry){
+    var s = SIZE_STEPS[entry.idx];
+    var div = document.createElement('div');
+    div.className = 'plate';
+    div.style.width = s.w + 'em';
+    div.style.height = s.h + 'em';
+    div.style.borderRadius = s.r + 'em';
+    div.style.borderWidth = '0.045em';
+    div.style.borderStyle = 'solid';
+    div.style.borderColor = entry.border;
+    div.style.color = entry.text;
+    div.style.fontSize = s.f + 'em';
+    div.style.background = 'linear-gradient(90deg,' + entry.dark + ',' + entry.light + ' 20%,' + entry.mid + ' 50%,' + entry.light + ' 80%,' + entry.dark + ' 100%)';
+    div.title = fmt(entry.w) + ' ' + unitShort();
+    var num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = fmt(entry.w);
+    div.appendChild(num);
+    return div;
+  }
+
+  function expandBreakdown(breakdown){
+    var list = [];
+    for(var i=0;i<breakdown.length;i++){
+      for(var c=0;c<breakdown[i].count;c++){
+        list.push(breakdown[i]);
+      }
+    }
+    return list;
+  }
+
+  function renderBarbell(breakdown){
+    barbellShaft.innerHTML = '';
+    var expanded = expandBreakdown(breakdown); // sorted largest -> smallest
+
+    var leftTip = document.createElement('div');
+    leftTip.className = 'sleeve-tip';
+    var rightTip = document.createElement('div');
+    rightTip.className = 'sleeve-tip';
+
+    // LEFT side: read left-to-right as smallest -> largest, so the
+    // heaviest plate ends up rightmost (closest to the bar/collar).
+    var leftGroup = document.createElement('div');
+    leftGroup.className = 'plates-group';
+    for(var i=expanded.length-1;i>=0;i--){
+      leftGroup.appendChild(buildPlateDiv(expanded[i]));
+    }
+
+    // RIGHT side mirrors it: largest first (closest to the bar), then
+    // decreasing outward.
+    var rightGroup = document.createElement('div');
+    rightGroup.className = 'plates-group';
+    for(var j=0;j<expanded.length;j++){
+      rightGroup.appendChild(buildPlateDiv(expanded[j]));
+    }
+
+    var collarL = document.createElement('div'); collarL.className = 'collar';
+    var collarR = document.createElement('div'); collarR.className = 'collar';
+    var barCenter = document.createElement('div'); barCenter.className = 'bar-center';
+
+    barbellShaft.appendChild(leftTip);
+    barbellShaft.appendChild(leftGroup);
+    barbellShaft.appendChild(collarL);
+    barbellShaft.appendChild(barCenter);
+    barbellShaft.appendChild(collarR);
+    barbellShaft.appendChild(rightGroup);
+    barbellShaft.appendChild(rightTip);
+
+    emptyNote.style.display = expanded.length === 0 ? 'block' : 'none';
+  }
+
+  function renderPlateList(breakdown){
+    plateListEl.innerHTML = '';
+    var totalCount = 0;
+    if(breakdown.length === 0){
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="left">No plates required</span>';
+      plateListEl.appendChild(li);
+    }
+    for(var i=0;i<breakdown.length;i++){
+      var p = breakdown[i];
+      totalCount += p.count;
+      var li2 = document.createElement('li');
+      li2.innerHTML =
+        '<span class="left"><span class="swatch" style="background:' + p.mid + ';"></span>' +
+        fmt(p.w) + ' ' + unitShort() + '</span><span class="count">&times; ' + p.count + '</span>';
+      plateListEl.appendChild(li2);
+    }
+    totalPlatesValue.textContent = (totalCount * 2);
+  }
+
+  /* ---------------------------------------------------------
+     INVENTORY PANEL (custom plate mode)
+  --------------------------------------------------------- */
+  function renderInventoryPanel(){
+    invGrid.innerHTML = '';
+    var weights = getWeights();
+    var counts = state.inv[state.unit];
+    weights.forEach(function(w, i){
+      var item = document.createElement('div');
+      item.className = 'inv-item';
+
+      var label = document.createElement('div');
+      label.className = 'inv-label';
+      var swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.style.background = COLORS[i].mid;
+      label.appendChild(swatch);
+      var textNode = document.createElement('span');
+      textNode.textContent = fmt(w) + ' ' + unitShort();
+      label.appendChild(textNode);
+
+      var input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.step = '1';
+      input.value = counts[i];
+      input.addEventListener('input', function(){
+        var v = parseInt(input.value, 10);
+        if(isNaN(v) || v < 0) v = 0;
+        counts[i] = v;
+      });
+
+      item.appendChild(label);
+      item.appendChild(input);
+      invGrid.appendChild(item);
+    });
+  }
+
+  clearInvBtn.addEventListener('click', function(){
+    state.inv[state.unit] = state.inv[state.unit].map(function(){ return 0; });
+    renderInventoryPanel();
+  });
+
+  /* ---------------------------------------------------------
+     TOGGLES
+  --------------------------------------------------------- */
+  function setActiveButtons(seg, value){
+    var btns = seg.querySelectorAll('button');
+    btns.forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-value') === value);
+    });
+  }
+
+  unitSeg.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    var newUnit = btn.getAttribute('data-value');
+    if(newUnit === state.unit) return;
+
+    // convert current target / custom barbell values sensibly
+    var t = parseFloat(targetInput.value);
+    if(!isNaN(t)){
+      if(newUnit === 'lbs'){
+        targetInput.value = fmt(Math.round(t * KG_TO_LBS * 2) / 2);
+      } else {
+        targetInput.value = fmt(Math.round((t / KG_TO_LBS) * 4) / 4);
+      }
+    }
+    var cb = parseFloat(customInput.value);
+    if(!isNaN(cb)){
+      if(newUnit === 'lbs'){
+        customInput.value = fmt(Math.round(cb * KG_TO_LBS * 2) / 2);
+      } else {
+        customInput.value = fmt(Math.round((cb / KG_TO_LBS) * 4) / 4);
+      }
+    }
+
+    var wasCustomBarbell = (barbellSelect.value === 'custom');
+    state.unit = newUnit;
+    setActiveButtons(unitSeg, newUnit);
+    populateBarbellOptions(wasCustomBarbell);
+
+    targetUnitLabel.textContent = unitLabel();
+    customUnitLabel.textContent = unitLabel();
+
+    if(state.mode === 'custom'){ renderInventoryPanel(); }
+    calculate();
+  });
+
+  modeSeg.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    var newMode = btn.getAttribute('data-value');
+    if(newMode === state.mode) return;
+    state.mode = newMode;
+    setActiveButtons(modeSeg, newMode);
+    if(newMode === 'custom'){
+      inventoryPanel.classList.remove('hidden');
+      renderInventoryPanel();
+    } else {
+      inventoryPanel.classList.add('hidden');
+    }
+    calculate();
+  });
+
+  /* ---------------------------------------------------------
+     HISTORY (undo) + LAST RESULT (for image export)
+  --------------------------------------------------------- */
+  var history = [];
+  var previousSnapshot = null;
+  var lastResult = null;
+  var MAX_HISTORY = 25;
+
+  function snapshotInputs(){
+    return {
+      unit: state.unit,
+      mode: state.mode,
+      target: targetInput.value,
+      barbell: barbellSelect.value,
+      custom: customInput.value,
+      inv: JSON.parse(JSON.stringify(state.inv))
+    };
+  }
+  function snapshotsEqual(a, b){
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+  function updateUndoButton(){
+    undoBtn.disabled = history.length === 0;
+  }
+  function applySnapshot(s){
+    state.unit = s.unit;
+    state.mode = s.mode;
+    state.inv = JSON.parse(JSON.stringify(s.inv));
+
+    setActiveButtons(unitSeg, state.unit);
+    setActiveButtons(modeSeg, state.mode);
+    populateBarbellOptions(s.barbell === 'custom');
+
+    targetInput.value = s.target;
+    if(s.barbell === 'custom'){
+      barbellSelect.value = 'custom';
+      customInput.value = s.custom;
+      customWrap.classList.remove('hidden');
+    } else {
+      barbellSelect.value = s.barbell;
+      customWrap.classList.add('hidden');
+    }
+
+    targetUnitLabel.textContent = unitLabel();
+    customUnitLabel.textContent = unitLabel();
+
+    if(state.mode === 'custom'){
+      inventoryPanel.classList.remove('hidden');
+      renderInventoryPanel();
+    } else {
+      inventoryPanel.classList.add('hidden');
+    }
+  }
+
+  undoBtn.addEventListener('click', function(){
+    if(history.length === 0) return;
+    var snap = history.pop();
+    applySnapshot(snap);
+    previousSnapshot = snap;
+    updateUndoButton();
+    calculate();
+  });
+
+  resetBtn.addEventListener('click', function(){
+    var defaultSnap = {
+      unit:'kg', mode:'standard', target:'200', barbell:'20', custom:'',
+      inv:{ kg:[2,2,2,2,2,2,2,0,0,0], lbs:[2,2,2,2,2,2,2,0,0,0] }
+    };
+    applySnapshot(defaultSnap);
+    calculate();
+  });
+
+  /* ---------------------------------------------------------
+     SHARE: render the current barbell to a transparent PNG
+  --------------------------------------------------------- */
+  function roundRectPath(ctx, x, y, w, h, r){
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawSteelRect(ctx, x, y, w, h, radius){
+    var grad = ctx.createLinearGradient(0, y, 0, y + h);
+    grad.addColorStop(0, '#d7d9dd');
+    grad.addColorStop(0.45, '#6b6e74');
+    grad.addColorStop(1, '#3a3c40');
+    roundRectPath(ctx, x, y, w, h, radius || 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  function drawBarbellImage(result){
+    var PX = 26;
+    var expanded = expandBreakdown(result.breakdown);
+
+    function dims(entry){
+      var s = SIZE_STEPS[entry.idx];
+      return { w: s.w * PX, h: s.h * PX, r: s.r * PX };
+    }
+
+    var sleeveW = 2.2 * PX, sleeveH = 0.55 * PX;
+    var collarW = 0.45 * PX, collarH = 1.15 * PX;
+    var barH = 0.6 * PX, barLen = 5 * PX;
+    var gap = 0.09 * PX;
+    var margin = 24;
+    var topLabelHeight = 76;
+    var bottomMargin = 30;
+
+    var sidePlatesWidth = 0, maxPlateH = 0;
+    expanded.forEach(function(e){
+      var d = dims(e);
+      sidePlatesWidth += d.w + gap;
+      maxPlateH = Math.max(maxPlateH, d.h);
+    });
+    if(expanded.length > 0) sidePlatesWidth -= gap;
+    if(maxPlateH === 0) maxPlateH = collarH;
+
+    var totalWidth = margin * 2 + sleeveW * 2 + sidePlatesWidth * 2 + collarW * 2 + barLen;
+    var totalHeight = topLabelHeight + Math.max(maxPlateH, collarH) + bottomMargin;
+
+    var canvas = document.createElement('canvas');
+    var dpr = 2;
+    canvas.width = totalWidth * dpr;
+    canvas.height = totalHeight * dpr;
+    canvas.style.width = totalWidth + 'px';
+    canvas.style.height = totalHeight + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    var midY = topLabelHeight + (totalHeight - topLabelHeight) / 2;
+
+    // caption
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 38px "Helvetica Neue", Arial, sans-serif';
+    ctx.shadowColor = 'rgba(0,0,0,0.65)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 2;
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(fmt(result.total) + ' ' + unitLabel(), totalWidth / 2, 44);
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.font = '700 15px "Helvetica Neue", Arial, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.fillText(fmt(result.perSide) + ' ' + unitLabel() + ' / side  \u00b7  ' + fmt(result.barbell) + ' ' + unitLabel() + ' bar', totalWidth / 2, 64);
+
+    var x = margin;
+
+    function drawPlate(entry){
+      var d = dims(entry);
+      var y = midY - d.h / 2;
+      var grad = ctx.createLinearGradient(x, 0, x + d.w, 0);
+      grad.addColorStop(0, entry.dark);
+      grad.addColorStop(0.2, entry.light);
+      grad.addColorStop(0.5, entry.mid);
+      grad.addColorStop(0.8, entry.light);
+      grad.addColorStop(1, entry.dark);
+      roundRectPath(ctx, x, y, d.w, d.h, d.r);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = Math.max(1, PX * 0.045);
+      ctx.strokeStyle = entry.border;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(x + d.w / 2, y + d.h / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = entry.text;
+      ctx.font = '900 ' + Math.max(9, SIZE_STEPS[entry.idx].f * PX) + 'px "Helvetica Neue", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(fmt(entry.w), 0, 0);
+      ctx.restore();
+
+      x += d.w + gap;
+    }
+
+    drawSteelRect(ctx, x, midY - sleeveH / 2, sleeveW, sleeveH, 2);
+    x += sleeveW;
+
+    // LEFT side: smallest -> largest so heaviest ends up closest to the bar.
+    for(var li = expanded.length - 1; li >= 0; li--){
+      drawPlate(expanded[li]);
+    }
+    if(expanded.length > 0) x -= gap;
+
+    drawSteelRect(ctx, x, midY - collarH / 2, collarW, collarH, 1);
+    x += collarW;
+
+    drawSteelRect(ctx, x, midY - barH / 2, barLen, barH, 1);
+    x += barLen;
+
+    drawSteelRect(ctx, x, midY - collarH / 2, collarW, collarH, 1);
+    x += collarW;
+
+    // RIGHT side: largest -> smallest, largest closest to the bar.
+    expanded.forEach(drawPlate);
+    if(expanded.length > 0) x -= gap;
+
+    drawSteelRect(ctx, x, midY - sleeveH / 2, sleeveW, sleeveH, 2);
+
+    return canvas;
+  }
+
+  function downloadCanvasAsPNG(canvas, filename){
+    canvas.toBlob(function(blob){
+      if(!blob) return;
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    }, 'image/png');
+  }
+
+  shareBtn.addEventListener('click', function(){
+    if(!lastResult) return;
+    var canvas = drawBarbellImage(lastResult);
+    var filename = 'barbell-' + fmt(lastResult.total) + unitShort() + '.png';
+    downloadCanvasAsPNG(canvas, filename);
+  });
+
+  /* ---------------------------------------------------------
+     MAIN CALCULATE
+  --------------------------------------------------------- */
+  function calculate(){
+    var currentSnap = snapshotInputs();
+    if(previousSnapshot && !snapshotsEqual(previousSnapshot, currentSnap)){
+      history.push(previousSnapshot);
+      if(history.length > MAX_HISTORY) history.shift();
+    }
+    previousSnapshot = currentSnap;
+    updateUndoButton();
+
+    clearMessages();
+
+    var target = parseFloat(targetInput.value);
+    var barbell = getBarbellWeight();
+
+    if(isNaN(target) || target <= 0){
+      showError('Please enter a valid target weight.');
+      return;
+    }
+    if(isNaN(barbell) || barbell <= 0){
+      showError('Please enter a valid barbell weight.');
+      return;
+    }
+    if(target <= barbell){
+      showError('Target weight must be greater than barbell weight.');
+      return;
+    }
+
+    var perSideTarget = round2((target - barbell) / 2);
+    var plateDefs = getPlateDefs();
+
+    var finalPerSide, finalBreakdown, exact;
+
+    if(state.mode === 'custom'){
+      var counts = state.inv[state.unit];
+      var maxPerSide = counts.map(function(c){ return Math.floor((c || 0) / 2); });
+      var anyAvailable = maxPerSide.some(function(c){ return c > 0; });
+      if(!anyAvailable){
+        showError('Please enter how many plates you have available.');
+        return;
+      }
+      var result = bestCombinationLimited(perSideTarget, plateDefs, maxPerSide);
+      finalPerSide = result.achieved;
+      finalBreakdown = result.breakdown;
+      exact = Math.abs(finalPerSide - perSideTarget) < 0.01;
+      if(!exact){
+        var totalNow = round2(barbell + finalPerSide * 2);
+        showWarn('Exact combination unavailable with your plates \u2014 closest achievable total is ' + fmt(totalNow) + ' ' + unitLabel() + ' (' + fmt(finalPerSide) + ' ' + unitLabel() + ' per side).');
+      }
+    } else {
+      var res = computeSideGreedy(perSideTarget, plateDefs);
+      finalPerSide = perSideTarget;
+      finalBreakdown = res.breakdown;
+      exact = res.remaining <= 0.001;
+
+      if(!exact){
+        var smallest = plateDefs[plateDefs.length - 1].w;
+        var floorPerSide = round2(perSideTarget - res.remaining);
+        var bump = round2(smallest - res.remaining);
+        var ceilPerSide = round2(perSideTarget + bump);
+
+        var distFloor = Math.abs(perSideTarget - floorPerSide);
+        var distCeil = Math.abs(perSideTarget - ceilPerSide);
+
+        var chosenPerSide = (distCeil < distFloor) ? ceilPerSide : floorPerSide;
+        var chosenRes = computeSideGreedy(chosenPerSide, plateDefs);
+
+        finalPerSide = chosenPerSide;
+        finalBreakdown = chosenRes.breakdown;
+
+        var totalNow2 = round2(barbell + finalPerSide * 2);
+        showWarn('Exact combination unavailable \u2014 closest achievable total is ' + fmt(totalNow2) + ' ' + unitLabel() + ' (' + fmt(finalPerSide) + ' ' + unitLabel() + ' per side).');
+      }
+    }
+
+    var finalTotal = round2(barbell + finalPerSide * 2);
+
+    totalUnitLabel.textContent = unitLabel();
+    perSideUnitLabel.textContent = unitLabel();
+    totalValue.innerHTML = fmt(finalTotal) + '<span class="u" id="totalUnitLabel">' + unitLabel() + '</span>';
+    perSideValue.innerHTML = fmt(finalPerSide) + '<span class="u" id="perSideUnitLabel">' + unitLabel() + '</span>';
+    barbellUsedValue.textContent = fmt(barbell) + ' ' + unitLabel();
+
+    renderBarbell(finalBreakdown);
+    renderPlateList(finalBreakdown);
+
+    lastResult = {
+      breakdown: finalBreakdown,
+      barbell: barbell,
+      total: finalTotal,
+      perSide: finalPerSide,
+      unit: state.unit
+    };
+    shareBtn.disabled = false;
+
+    results.classList.remove('hidden');
+  }
+
+  calcBtn.addEventListener('click', calculate);
+
+  [targetInput, customInput].forEach(function(el){
+    el.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ calculate(); }
+    });
+  });
+
+  /* ---------------------------------------------------------
+     INIT
+  --------------------------------------------------------- */
+  populateBarbellOptions(false);
+
+})();
+</script>
+
+<script>
+(function(){
+
+  /* ---------------------------------------------------------
+     TOP NAV — switch between Plate Calculator and GL Points
+  --------------------------------------------------------- */
+  var navButtons = document.querySelectorAll('.top-nav button');
+  var pagePlates = document.getElementById('pagePlates');
+  var pageGL = document.getElementById('pageGL');
+  navButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      navButtons.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var target = btn.getAttribute('data-page');
+      pagePlates.style.display = target === 'plates' ? '' : 'none';
+      pageGL.style.display = target === 'gl' ? '' : 'none';
+    });
+  });
+
+  /* ---------------------------------------------------------
+     IPF GL 2020 COEFFICIENTS
+  --------------------------------------------------------- */
+  var GL_COEFFS = {
+    men: {
+      classic_pl:    { A:1199.72839, B:1025.18162, C:0.00921 },
+      equipped_pl:   { A:1236.25115, B:1449.21864, C:0.01644 },
+      classic_bench: { A:320.98041,  B:281.40258,  C:0.01008 },
+      equipped_bench:{ A:381.22073,  B:733.79378,  C:0.02398 }
+    },
+    women: {
+      classic_pl:    { A:610.32796, B:1045.59282, C:0.03048 },
+      equipped_pl:   { A:758.63878, B:949.31382,  C:0.02435 },
+      classic_bench: { A:142.40398, B:442.52671,  C:0.04724 },
+      equipped_bench:{ A:221.82209, B:357.00377,  C:0.02937 }
+    }
+  };
+  var CATEGORY_LABELS = {
+    classic_pl:'Classic Powerlifting',
+    equipped_pl:'Equipped Powerlifting',
+    classic_bench:'Classic Bench Press',
+    equipped_bench:'Equipped Bench Press'
+  };
+  var GENDER_LABELS = { men:'Men', women:'Women' };
+
+  function r2(n){ return Math.round(n * 100) / 100; }
+  function r3(n){ return Math.round(n * 1000) / 1000; }
+  function r6(n){ return Math.round(n * 1000000) / 1000000; }
+  function f3(n){ return r3(n).toFixed(3); }
+  function f6(n){ return r6(n).toFixed(6); }
+  function f1(n){ return r2(n).toFixed(1); }
+
+  function glCoefficient(gender, cat, bw){
+    var c = GL_COEFFS[gender][cat];
+    return 100 / (c.A - c.B * Math.exp(-c.C * bw));
+  }
+  function glPointsFor(gender, cat, bw, result){
+    var coefficient = glCoefficient(gender, cat, bw);
+    return { coefficient: coefficient, points: result * coefficient };
+  }
+  function resultForTargetGL(gender, cat, bw, targetGL){
+    var coefficient = glCoefficient(gender, cat, bw);
+    return targetGL / coefficient;
+  }
+  function roundUpToIncrement(value, increment){
+    if(!increment || increment <= 0) increment = 0.5;
+    var n = Math.ceil((value / increment) - 1e-9);
+    return r2(n * increment);
+  }
+
+  // Minimum RESULT such that GL(result) strictly beats opponentGL, on given increment.
+  function requiredResultToBeat(gender, cat, bw, opponentGL, increment){
+    var coefficient = glCoefficient(gender, cat, bw);
+    var rawResult = opponentGL / coefficient;
+    var candidate = roundUpToIncrement(rawResult + 1e-6, increment);
+    var guard = 0;
+    while(candidate * coefficient <= opponentGL && guard < 20000){
+      candidate = r2(candidate + increment);
+      guard++;
+    }
+    return { result: candidate, gl: candidate * coefficient, coefficient: coefficient };
+  }
+
+  // Minimum DEADLIFT such that GL(squat+bench+deadlift) strictly beats opponentGL.
+  function requiredDeadlift(gender, cat, bw, squat, bench, opponentGL, increment){
+    var coefficient = glCoefficient(gender, cat, bw);
+    var rawTotal = opponentGL / coefficient;
+    var rawDeadlift = rawTotal - squat - bench;
+    if(rawDeadlift < increment) rawDeadlift = increment;
+    var candidate = roundUpToIncrement(rawDeadlift + 1e-6, increment);
+    var guard = 0;
+    while((squat + bench + candidate) * coefficient <= opponentGL && guard < 20000){
+      candidate = r2(candidate + increment);
+      guard++;
+    }
+    var finalTotal = r2(squat + bench + candidate);
+    return { deadlift: candidate, finalTotal: finalTotal, finalGL: finalTotal * coefficient, coefficient: coefficient };
+  }
+
+  function setSeg(seg, value){
+    seg.querySelectorAll('button').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-value') === value);
+    });
+  }
+  function segValue(seg){
+    var active = seg.querySelector('button.active');
+    return active ? active.getAttribute('data-value') : null;
+  }
+  function wireSeg(seg, onChange){
+    seg.addEventListener('click', function(e){
+      var btn = e.target.closest('button');
+      if(!btn) return;
+      setSeg(seg, btn.getAttribute('data-value'));
+      if(onChange) onChange(btn.getAttribute('data-value'));
+    });
+  }
+
+  function clearMsg(el){ el.classList.remove('show'); el.textContent = ''; }
+  function showMsg(el, text){ el.textContent = text; el.classList.add('show'); }
+
+  /* ---------------------------------------------------------
+     1. QUICK GL POINTS CALCULATOR
+  --------------------------------------------------------- */
+  var glGenderSeg = document.getElementById('glGenderSeg');
+  var glCategory  = document.getElementById('glCategory');
+  var glBodyWeight= document.getElementById('glBodyWeight');
+  var glResult    = document.getElementById('glResult');
+  var glResultLabel = document.getElementById('glResultLabel');
+  var glCalcBtn   = document.getElementById('glCalcBtn');
+  var glError     = document.getElementById('glError');
+  var glResultBox = document.getElementById('glResultBox');
+
+  wireSeg(glGenderSeg, null);
+
+  glCategory.addEventListener('change', function(){
+    var isBench = glCategory.value.indexOf('bench') !== -1;
+    glResultLabel.textContent = isBench ? 'Result (Bench Press)' : 'Result (Total)';
+  });
+
+  function calcGL(){
+    clearMsg(glError);
+    var gender = segValue(glGenderSeg);
+    var cat = glCategory.value;
+    var bw = parseFloat(glBodyWeight.value);
+    var result = parseFloat(glResult.value);
+
+    if(isNaN(bw) || bw <= 0){ showMsg(glError, 'Body weight must be greater than 0.'); glResultBox.classList.add('hidden'); return; }
+    if(isNaN(result) || result <= 0){ showMsg(glError, 'Result must be greater than 0.'); glResultBox.classList.add('hidden'); return; }
+
+    var r = glPointsFor(gender, cat, bw, result);
+
+    document.getElementById('glPointsValue').textContent = f3(r.points);
+    document.getElementById('glOutBW').textContent = f3(bw) + ' KG';
+    document.getElementById('glOutResult').textContent = f3(result) + ' KG';
+    document.getElementById('glOutGender').textContent = GENDER_LABELS[gender];
+    document.getElementById('glOutCategory').textContent = CATEGORY_LABELS[cat];
+    document.getElementById('glDetailCoeff').textContent = f6(r.coefficient);
+    document.getElementById('glDetailPoints').textContent = f6(r.points);
+
+    glResultBox.classList.remove('hidden');
+  }
+  glCalcBtn.addEventListener('click', calcGL);
+
+  /* ---------------------------------------------------------
+     INIT
+  --------------------------------------------------------- */
+
+})();
+</script>
+
+</body>
+</html>
