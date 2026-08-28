@@ -189,8 +189,26 @@
     outline:0; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,59,48,0.15);
   }
 
-  #customBarbellWrap{margin-top:10px;}
+  #customBarbellWrap{margin-top:16px;}
   #customBarbellWrap.hidden{display:none;}
+  #customBarbellWrap .input-row{
+    display:flex; align-items:center; background:var(--field);
+    border:1px solid var(--border); border-radius:12px; overflow:hidden;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  #customBarbellWrap .input-row:focus-within{
+    border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,59,48,0.15);
+  }
+  #customBarbellWrap input[type="number"]{
+    flex:1; min-width:0; background:transparent; border:0; outline:0;
+    color:var(--text); font-size:26px; font-weight:800;
+    padding:14px 6px 14px 16px; font-family:inherit; -moz-appearance:textfield;
+  }
+  #customBarbellWrap input[type="number"]::-webkit-outer-spin-button,
+  #customBarbellWrap input[type="number"]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  #customBarbellWrap .unit{
+    padding:0 16px; color:var(--muted); font-weight:700; font-size:14px; letter-spacing:0.08em;
+  }
 
   .btn-wrap{display:flex;}
   #calcBtn{
@@ -656,16 +674,18 @@
       <div class="field">
         <label for="barbellSelect">Barbell</label>
         <select id="barbellSelect"></select>
-        <div id="customBarbellWrap" class="hidden">
-          <div class="input-row" style="margin-top:10px;">
-            <input id="customBarbell" type="number" inputmode="decimal" placeholder="e.g. 25" min="0" step="0.25">
-            <span class="unit" id="customUnitLabel">KG</span>
-          </div>
-        </div>
       </div>
 
       <div class="btn-wrap">
         <button id="calcBtn">Calculate</button>
+      </div>
+    </div>
+
+    <div id="customBarbellWrap" class="hidden">
+      <label for="customBarbell" class="field-label" style="display:block; font-size:11px; font-weight:800; letter-spacing:0.18em; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">Custom Barbell Weight</label>
+      <div class="input-row">
+        <input id="customBarbell" type="number" inputmode="decimal" placeholder="e.g. 25" min="0" step="0.25">
+        <span class="unit" id="customUnitLabel">KG</span>
       </div>
     </div>
 
