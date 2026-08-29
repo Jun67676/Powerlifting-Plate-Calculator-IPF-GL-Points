@@ -23,7 +23,7 @@
   }
 
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
+  html,body{margin:0;padding:0; overflow-x:hidden; max-width:100%;}
   body{
     background:
       radial-gradient(ellipse 90% 60% at 50% -10%, rgba(255,59,48,0.08), transparent 60%),
@@ -143,12 +143,13 @@
 
   .calc-grid{
     display:grid;
-    grid-template-columns:1.4fr 1fr auto;
+    grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;
     gap:16px;
     align-items:end;
   }
+  .calc-grid > .field{ min-width:0; }
   @media (max-width:640px){
-    .calc-grid{grid-template-columns:1fr 1fr; }
+    .calc-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
     .calc-grid .btn-wrap{grid-column:1 / -1;}
   }
 
@@ -1822,3 +1823,4 @@
 
 </body>
 </html>
+  
